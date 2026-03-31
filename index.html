@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7-Segment Clock</title>
+<style>
+    body {
+        background: black;
+        color: red;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        font-family: monospace;
+    }
+
+    .clock {
+        display: flex;
+        gap: 10px;
+    }
+
+    .digit {
+        position: relative;
+        width: 60px;
+        height: 100px;
+    }
+
+    .segment {
+        position: absolute;
+        background: #300;
+        transition: 0.2s;
+    }
+
+    .on {
+        background: red;
+        box-shadow: 0 0 10px red;
+    }
+
+    /* segments */
+    .a { top: 0; left: 10px; width: 40px; height: 10px; }
+    .b { top: 10px; right: 0; width: 10px; height: 40px; }
+    .c { bottom: 10px; right: 0; width: 10px; height: 40px; }
+    .d { bottom: 0; left: 10px; width: 40px; height: 10px; }
+    .e { bottom: 10px; left: 0; width: 10px; height: 40px; }
+    .f { top: 10px; left: 0; width: 10px; height: 40px; }
+    .g { top: 45px; left: 10px; width: 40px; height: 10px; }
+
+    .controls {
+        margin-top: 20px;
+    }
+
+    button {
+        background: red;
+        border: none;
+        padding: 10px 20px;
+        margin: 5px;
+        color: black;
+        font-weight: bold;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div class="clock" id="clock"></div>
+
+<div class="controls">
+    <button onclick="startClock()">Start</button>
+    <button onclick="stopClock()">Stop</button>
+    <button onclick="resetClock()">Reset</button>
+</div>
+
+<script>
+const segmentMap = {
+    0: ['a','b','c','d','e','f'],
+    1: ['b','c'],
+    2: ['a','b','g','e','d'],
+    3: ['a','b','g','c','d'],
+    4: ['f','g','b','c'],
+    5: ['a','f','g','c','d'],
+    6: ['a','f','g','c','d','e'],
+    7: ['a','b','c'],
+    8: ['a','b','c','d','e','f','g'],
+    9: ['a','b','c','d','f','g']
+};
+
+let time = 0;
+let interval = null;
+
+function createDigit() {
+    const digit = document.createElement('div');
+    digit.className = 'digit';
+
+    ['a','b','c','d','e','f','g'].forEach(s => {
+        const seg = document.createElement('div');
+        seg.className = 'segment ' + s;
+        digit.appendChild(seg);
+    });
+
+    return digit;
+}
+
+function renderClock() {
+    const clock = document.getElementById('clock');
+    clock.innerHTML = '';
+
+    const display = time.toString().padStart(6,'0');
+
+    for (let char of display) {
+        const digit = createDigit();
+        const segments = digit.querySelectorAll('.segment');
+
+        segments.forEach(seg => seg.classList.remove('on'));
+
+        segmentMap[char].forEach(s => {
+            digit.querySelector('.' + s).classList.add('on');
+        });
+
+        clock.appendChild(digit);
+    }
+}
+
+function tick() {
+    time++;
+    renderClock();
+}
+
+function startClock() {
+    if (!interval) interval = setInterval(tick, 1000);
+}
+
+function stopClock() {
+    clearInterval(interval);
+    interval = null;
+}
+
+function resetClock() {
+    time = 0;
+    renderClock();
+}
+
+renderClock();
+</script>
+
+</body>
+</html>
